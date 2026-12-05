@@ -1,0 +1,18 @@
+[
+  {
+    "idRuta": "R-01",
+    "nombreRuta": "Edificio de Docencia — Recorrido completo",
+    "turno": "matutino",
+    "puntosOrdenados": ["P-01", "P-02", "P-03", "P-04", "P-05"],
+    "toleranciaMinutos": 15,
+    "activa": true
+  },
+  {
+    "idRuta": "R-02",
+    "nombreRuta": "Perímetro y cuarto de máquinas",
+    "turno": "nocturno",
+    "puntosOrdenados": ["P-01", "P-04", "P-05"],
+    "toleranciaMinutos": 20,
+    "activa": true
+  }
+]
