@@ -1,0 +1,1 @@
+// Mini-Wrapper para idb
