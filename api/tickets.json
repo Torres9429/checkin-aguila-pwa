@@ -1,0 +1,18 @@
+[
+  {
+    "folioTicket": "T-1733200000000-hist1",
+    "idPunto": "P-04",
+    "prioridad": "media",
+    "descripcionFalla": "Goteo en la conexión de la bomba de agua",
+    "estatusAtencion": "en_proceso",
+    "fecha": 1733200000000
+  },
+  {
+    "folioTicket": "T-1733100000000-hist2",
+    "idPunto": "P-01",
+    "prioridad": "baja",
+    "descripcionFalla": "Luminaria izquierda del acceso parpadea",
+    "estatusAtencion": "resuelto",
+    "fecha": 1733100000000
+  }
+]

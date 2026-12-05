@@ -1,0 +1,69 @@
+[
+  {
+    "idPunto": "P-01",
+    "codigoZona": "DOC-EXT-01",
+    "nombrePunto": "Acceso principal",
+    "latitudRef": 18.8503,
+    "longitudRef": -99.2006,
+    "radioGeocercaMetros": 50,
+    "esInteriorSinGPS": false,
+    "checklistItems": [
+      { "idItem": "P-01-1", "texto": "La puerta principal cierra y asegura correctamente" },
+      { "idItem": "P-01-2", "texto": "Luminarias del acceso encendidas" },
+      { "idItem": "P-01-3", "texto": "Sin objetos que obstruyan la salida de emergencia" }
+    ]
+  },
+  {
+    "idPunto": "P-02",
+    "codigoZona": "DOC-PB-02",
+    "nombrePunto": "Pasillo planta baja",
+    "latitudRef": 18.8505,
+    "longitudRef": -99.2004,
+    "radioGeocercaMetros": 50,
+    "esInteriorSinGPS": false,
+    "checklistItems": [
+      { "idItem": "P-02-1", "texto": "Extintor en su lugar y con carga vigente" },
+      { "idItem": "P-02-2", "texto": "Señalética de evacuación visible" }
+    ]
+  },
+  {
+    "idPunto": "P-03",
+    "codigoZona": "DOC-SOT-03",
+    "nombrePunto": "Sótano — Site de comunicaciones",
+    "latitudRef": 18.8504,
+    "longitudRef": -99.2005,
+    "radioGeocercaMetros": 50,
+    "esInteriorSinGPS": true,
+    "checklistItems": [
+      { "idItem": "P-03-1", "texto": "Temperatura del site por debajo de 25 °C" },
+      { "idItem": "P-03-2", "texto": "Sin goteras ni humedad visible" },
+      { "idItem": "P-03-3", "texto": "Puerta del site cerrada con llave" }
+    ]
+  },
+  {
+    "idPunto": "P-04",
+    "codigoZona": "DOC-MAQ-04",
+    "nombrePunto": "Cuarto de máquinas",
+    "latitudRef": 18.8502,
+    "longitudRef": -99.2008,
+    "radioGeocercaMetros": 50,
+    "esInteriorSinGPS": true,
+    "checklistItems": [
+      { "idItem": "P-04-1", "texto": "Tablero eléctrico sin olor a quemado" },
+      { "idItem": "P-04-2", "texto": "Bomba de agua sin fugas" }
+    ]
+  },
+  {
+    "idPunto": "P-05",
+    "codigoZona": "DOC-EXT-05",
+    "nombrePunto": "Estacionamiento posterior",
+    "latitudRef": 18.8500,
+    "longitudRef": -99.2010,
+    "radioGeocercaMetros": 50,
+    "esInteriorSinGPS": false,
+    "checklistItems": [
+      { "idItem": "P-05-1", "texto": "Malla perimetral sin daños" },
+      { "idItem": "P-05-2", "texto": "Reflectores encendidos" }
+    ]
+  }
+]
