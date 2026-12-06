@@ -1,4 +1,4 @@
-// Mini-Wrapper para idb
+// db-helper.js (I2) — IndexedDB con Promesas. Estados: pendiente → sincronizado | escalado
 const NOMBRE_DB = 'checkin-aguila-db';
 const VERSION_DB = 1;
 
@@ -123,6 +123,16 @@ function listarPorSesion(idSesion) {
   return leer(STORES.RONDINES, (objectStore) => objectStore.index('idSesion').getAll(idSesion));
 }
 
+// Tickets críticos que ya se enviaron y quedaron marcados para la jefatura
+function listarEscalados() {
+  return leer(STORES.TICKETS, (objectStore) => objectStore.index('estatusSync').getAll('escalado'));
+}
+
+// Ya enviado: sincronizado o escalado. Ninguno de los dos se puede modificar (RN-07)
+function yaEnviado(registro) {
+  return Boolean(registro) && (registro.estatusSync === 'sincronizado' || registro.estatusSync === 'escalado');
+}
+
 // RN-07: un registro sincronizado no se puede modificar.
 // get y put van en la misma transacción para que nadie lo cambie entre una y otra.
 function actualizar(store, objeto) {
@@ -134,8 +144,8 @@ function actualizar(store, objeto) {
 
     objectStore.get(llave).onsuccess = (event) => {
       const actual = event.target.result;
-      if (actual && actual.estatusSync === 'sincronizado') {
-        errorInmutable = new Error(`El registro ${llave} ya está sincronizado y no se puede modificar`);
+      if (yaEnviado(actual)) {
+        errorInmutable = new Error(`El registro ${llave} ya está ${actual.estatusSync} y no se puede modificar`);
         errorInmutable.name = 'RegistroInmutable';
         tx.abort();   // deshace la transacción completa
         return;
@@ -161,7 +171,9 @@ function marcarSincronizado(store, llave) {
         tx.abort();
         return;
       }
-      registro.estatusSync = 'sincronizado';
+      // Un ticket crítico no solo se envía: queda escalado para que la jefatura lo atienda primero
+      const esCritico = store === STORES.TICKETS && registro.prioridad === 'critica';
+      registro.estatusSync = esCritico ? 'escalado' : 'sincronizado';
       registro.fechaSincronizacion = Date.now();
       objectStore.put(registro);
     };
@@ -208,6 +220,7 @@ self.DB = {
   listar,
   listarPendientes,
   listarPorSesion,
+  listarEscalados,
   actualizar,
   marcarSincronizado,
   guardarRondinConTicket,

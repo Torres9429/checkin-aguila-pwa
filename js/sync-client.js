@@ -31,6 +31,16 @@ function serviceWorkerListo(milisegundos) {
     ]);
 }
 
+// Página → SW: si hay un SW controlando la página, se le pide que envíe él.
+// Devuelve false si no hay a quién mandarle el mensaje.
+function pedirSyncAlServiceWorker() {
+    const controlador = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (!controlador) return false;
+    controlador.postMessage({ tipo: 'SINCRONIZAR_AHORA' });
+    console.log('[Sync] Se pidió al Service Worker sincronizar ahora (postMessage)');
+    return true;
+}
+
 function sincronizarDesdePagina() {
     console.log('[Sync] Enviando pendientes desde la página');
     return SyncCore.sincronizarTodo()
@@ -48,7 +58,9 @@ function solicitarSync() {
             .then(() => console.log('[Sync] Background Sync registrado:', SyncCore.TAG))
             .catch((error) => {
                 console.warn('[Sync] No se pudo registrar Background Sync:', error.message);
-                return navigator.onLine ? sincronizarDesdePagina() : undefined;
+                if (!navigator.onLine) return undefined;
+                // El resultado llega por el listener 'message' de abajo
+                return pedirSyncAlServiceWorker() ? undefined : sincronizarDesdePagina();
             });
     }
     if (navigator.onLine) return sincronizarDesdePagina();
@@ -89,6 +101,7 @@ function revisarPendientesAlIniciar() {
 
 self.Sync = {
     solicitar: solicitarSync,
+    pedirAlServiceWorker: pedirSyncAlServiceWorker,
     alSincronizar: (callback) => { callbacksSync.push(callback); }
 };
 

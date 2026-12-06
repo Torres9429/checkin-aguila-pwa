@@ -11,12 +11,12 @@ sin `async`/`await` (solo `new Promise`, `.then`, `.catch`, `Promise.all`) y rut
 
 ## Equipo
 
-| Integrante | Módulo |
-|---|---|
-| Integrante 1 | Arquitectura base, Cache API e instalabilidad |
-| Integrante 2 | Motor de persistencia (IndexedDB + Outbox) |
-| Integrante 3 | Background Sync, geolocalización y cámara |
-| Integrante 4 | Reglas de negocio, geocercas y panel de supervisión |
+| Integrante | GitHub | Módulo |
+|---|---|---|
+| Integrante 1 | [alexadeher](https://github.com/alexadeher) | Arquitectura base, Cache API e instalabilidad |
+| Integrante 2 | [Torres9429](https://github.com/Torres9429) | Motor de persistencia (IndexedDB + Outbox) |
+| Integrante 3 | [AmadorCDR](https://github.com/AmadorCDR) | Background Sync, geolocalización y cámara |
+| Integrante 4 | [Antonio7347](https://github.com/Antonio7347) | Reglas de negocio, geocercas y panel de supervisión |
 
 ## Arquitectura
 
@@ -84,12 +84,16 @@ Base `checkin-aguila-db`, versión 1. Los stores e índices se crean en `onupgra
 **Patrón Outbox:** todo registro se guarda **primero** en IndexedDB con `estatusSync: 'pendiente'` y después
 se pide la sincronización. Si no hay red el dato no se pierde; cuando se envía pasa a `'sincronizado'`.
 
+**Estados (`estatusSync`):** `pendiente` → `sincronizado`, o `escalado` si es un ticket de prioridad
+`critica`: además de enviarse, queda marcado para que la jefatura lo atienda primero (`DB.listarEscalados()`
+lo consulta con el índice `estatusSync`).
+
 **Transacciones:** cada operación es un `new Promise` que se resuelve en `tx.oncomplete` (hasta ese momento el
 dato no está confirmado en disco) y se rechaza en `tx.onerror` / `tx.onabort`. El rondín y su ticket se guardan
 en **una sola transacción sobre los dos stores**: o se guardan ambos o ninguno.
 
 **Inmutabilidad (RN-07):** `DB.actualizar` lee y escribe en la misma transacción; si el registro ya está
-`'sincronizado'` llama a `tx.abort()` y rechaza con `RegistroInmutable`.
+`'sincronizado'` o `'escalado'` llama a `tx.abort()` y rechaza con `RegistroInmutable`.
 
 **Espacio:** `QuotaExceededError` se traduce a un mensaje para el usuario y se pide almacenamiento persistente
 con `navigator.storage.persist()`.
@@ -104,6 +108,7 @@ Guardar 'pendiente' → Sync.solicitar()
    ├─ Con SyncManager (Chrome Android): registration.sync.register('sync-checkin')
    │     └─ al volver la red, aunque la app esté cerrada: evento 'sync' en el SW
    │          └─ SyncCore.sincronizarTodo() → postMessage SYNC_COMPLETADO → la página se actualiza
+   ├─ Si register() falla: postMessage SINCRONIZAR_AHORA al SW que controla la página
    └─ Sin SyncManager (Safari / iOS): se envía desde la página con el evento 'online'
          y al abrir la app si quedaron pendientes
 ```
@@ -112,6 +117,14 @@ Guardar 'pendiente' → Sync.solicitar()
 `Promise.all([enviar('outbox_rondines'), enviar('ordenes_mantenimiento')])`. Cada registro tiene su propio
 `catch`: los que sí se enviaron quedan sincronizados y los que fallaron siguen pendientes. Si quedó alguno, el
 SW rechaza la promesa de `waitUntil` para que el navegador reintente.
+
+### Comunicación bidireccional con `postMessage`
+
+- **SW → página:** al terminar un envío, `clients.matchAll()` + `postMessage` con `SYNC_COMPLETADO` o
+  `SYNC_ERROR`; la página actualiza el contador y las etiquetas.
+- **Página → SW:** si `sync.register()` falla pero hay un SW controlando la página,
+  `navigator.serviceWorker.controller.postMessage({ tipo: 'SINCRONIZAR_AHORA' })`; el SW envía y responde por
+  el mismo canal.
 
 ### Pre-permisos y sensores
 
@@ -168,7 +181,7 @@ la distancia calculada no es confiable para decidir si alguien está dentro de 5
 | RN-07 Hora del sistema e inmutabilidad | `Date.now()` sin campos editables + `DB.actualizar` |
 
 El tablero calcula el cumplimiento por ruta y turno con los registros de hoy en IndexedDB y muestra los
-tickets locales (con etiqueta pendiente/sincronizado) y el historial del servidor.
+tickets locales (con etiqueta pendiente/sincronizado/escalado) y el historial del servidor.
 
 ## Cómo probar
 
@@ -176,4 +189,9 @@ tickets locales (con etiqueta pendiente/sincronizado) y el historial del servido
 2. Activar el modo avión, abrir la app instalada y elegir inspector y ruta.
 3. Registrar un punto exterior (geocerca), uno interior (Plan B con el código del muro) y marcar una **Falla**
    para generar el ticket con foto.
-4. Cerrar la app por completo, quitar el modo avión y esperar: los registros pasan a `sincronizado`.
+4. Cerrar la app por completo, quitar el modo avión y esperar: los registros pasan a `sincronizado` y el ticket
+   de prioridad `critica` a `escalado`.
+5. En DevTools → Application revisar *Manifest*, *Service Workers*, *Cache Storage* e
+   *IndexedDB* (`checkin-aguila-db`).
+6. En iOS: abrir en Safari, *Compartir → Agregar a inicio* y repetir los pasos 2 a 4 (el envío se hace al
+   volver la red con la app abierta).

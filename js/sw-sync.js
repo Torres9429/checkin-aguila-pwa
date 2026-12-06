@@ -9,6 +9,20 @@ function avisarClientes(mensaje) {
         .then((clientes) => clientes.forEach((cliente) => cliente.postMessage(mensaje)));
 }
 
+// Página → SW: la página pide un envío inmediato (si no pudo registrar Background Sync)
+// y el SW responde por el mismo canal con SYNC_COMPLETADO o SYNC_ERROR
+self.addEventListener('message', (event) => {
+    const datos = event.data || {};
+    if (datos.tipo !== 'SINCRONIZAR_AHORA') return;
+    console.log('[SW-Sync] La página pidió sincronizar ahora');
+
+    event.waitUntil(
+        SyncCore.sincronizarTodo()
+            .then((resultado) => avisarClientes({ tipo: 'SYNC_COMPLETADO', ...resultado, timestamp: Date.now() }))
+            .catch((error) => avisarClientes({ tipo: 'SYNC_ERROR', mensaje: error.message, timestamp: Date.now() }))
+    );
+});
+
 // El navegador dispara 'sync' cuando vuelve la conexión, aunque la app esté cerrada
 self.addEventListener('sync', (event) => {
     if (event.tag !== SyncCore.TAG) return;
