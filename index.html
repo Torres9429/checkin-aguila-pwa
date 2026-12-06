@@ -1,11 +1,86 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Control de rondines, checklists y tickets de mantenimiento sin conexión.">
+    <title>CheckIn Águila</title>
+
+    <!-- Instalabilidad -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f2a44">
+
+    <!-- iOS / WebKit -->
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CheckIn Águila">
+
+    <link rel="icon" type="image/png" href="./icons/icon-192.png">
+    <link rel="stylesheet" href="./css/app.css">
+    </head>
+    <body>
+    <header class="encabezado">
+        <img src="./icons/icon-192.png" alt="" class="logo" width="36" height="36">
+        <h1>CheckIn Águila</h1>
+        <span id="badge-pendientes" class="badge pendiente" hidden>0 por enviar</span>
+        <span id="badge-red" class="badge" role="status" aria-live="polite">…</span>
+    </header>
+
+    <nav class="navegacion">
+        <button type="button" class="btn-nav" data-vista="inicio">Inicio</button>
+        <button type="button" class="btn-nav" data-vista="rondin">Rondín</button>
+        <button type="button" class="btn-nav" data-vista="tablero">Tablero</button>
+    </nav>
+
+    <main class="contenedor">
+        <!-- Vista: inicio -->
+        <section id="vista-inicio">
+        <div class="tarjeta">
+            <h2>Inspector en turno</h2>
+            <p id="texto-turno" class="texto-secundario"></p>
+            <label for="select-inspector">¿Quién realiza el rondín?</label>
+            <select id="select-inspector">
+            <option value="">Cargando…</option>
+            </select>
+            <button id="btn-iniciar-rondin" class="btn btn-primario" type="button">Iniciar rondín</button>
+        </div>
+
+        <div class="tarjeta">
+            <h2>Instalación</h2>
+            <p id="estado-instalacion" class="texto-secundario">Comprobando si la app se puede instalar…</p>
+            <button id="btn-instalar" class="btn btn-primario" type="button" hidden>📲 Instalar app</button>
+            <div id="instrucciones-ios" class="aviso" hidden>
+            <strong>Instalar en iPhone / iPad</strong>
+            <p>Pulsa <b>Compartir</b> ⬆︎ en Safari y elige <b>«Agregar a inicio»</b>.</p>
+            </div>
+        </div>
+        </section>
+
+        <!-- Vista: rondín -->
+        <section id="vista-rondin" hidden>
+        <div id="contenedor-rondin"></div>
+        </section>
+
+        <!-- Vista: tablero -->
+        <section id="vista-tablero" hidden>
+        <div id="contenedor-tablero"></div>
+        </section>
+    </main>
+
+    <div id="aviso-app" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="./js/db-helper.js"></script>
+    <script src="./js/catalogos.js"></script>
+    <script src="./js/sync-core.js"></script>
+    <script src="./js/sync-client.js"></script>
+    <script src="./js/geo-helper.js"></script>
+    <script src="./js/camera-helper.js"></script>
+    <script src="./js/negocio/geocerca.js"></script>
+    <script src="./js/negocio/rondin.js"></script>
+    <script src="./js/vistas/vista-rondin.js"></script>
+    <script src="./js/vistas/vista-tablero.js"></script>
+    <script src="./js/app.js"></script>
 </body>
 </html>
