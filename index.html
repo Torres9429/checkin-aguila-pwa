@@ -24,6 +24,7 @@
     <header class="encabezado">
         <img src="./icons/icon-192.png" alt="" class="logo" width="36" height="36">
         <h1>CheckIn Águila</h1>
+        <span id="badge-pendientes" class="badge pendiente" hidden>0 por enviar</span>
         <span id="badge-red" class="badge" role="status" aria-live="polite">…</span>
     </header>
 
@@ -34,10 +35,11 @@
     </nav>
 
     <main class="contenedor">
-        <!-- Vista: inicio (I1) -->
+        <!-- Vista: inicio -->
         <section id="vista-inicio">
         <div class="tarjeta">
             <h2>Inspector en turno</h2>
+            <p id="texto-turno" class="texto-secundario"></p>
             <label for="select-inspector">¿Quién realiza el rondín?</label>
             <select id="select-inspector">
             <option value="">Cargando…</option>
@@ -56,12 +58,12 @@
         </div>
         </section>
 
-        <!-- Vista: rondín (I4 dibuja dentro del contenedor) -->
+        <!-- Vista: rondín -->
         <section id="vista-rondin" hidden>
         <div id="contenedor-rondin"></div>
         </section>
 
-        <!-- Vista: tablero (I4 dibuja dentro del contenedor) -->
+        <!-- Vista: tablero -->
         <section id="vista-tablero" hidden>
         <div id="contenedor-tablero"></div>
         </section>
@@ -69,7 +71,6 @@
 
     <div id="aviso-app" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <!-- El orden importa: cada archivo usa lo que se cargó antes (ver 01-contratos.md) -->
     <script src="./js/db-helper.js"></script>
     <script src="./js/catalogos.js"></script>
     <script src="./js/sync-core.js"></script>
