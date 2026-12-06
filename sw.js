@@ -10,7 +10,7 @@
 // Módulos compartidos. No usan window ni document.
 importScripts('./js/db-helper.js', './js/sync-core.js', './js/sw-sync.js');
 
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const CACHE_SHELL = `shell-${CACHE_VERSION}`;
 const CACHE_CATALOGOS = `catalogos-${CACHE_VERSION}`;
 const CACHE_DINAMICA = `dinamica-${CACHE_VERSION}`;
