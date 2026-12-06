@@ -150,7 +150,7 @@ textarea { min-height: 90px; }
     white-space: nowrap;
 }
 .badge.online, .badge.sincronizado, .badge.completado, .badge.resuelto { background: #d7f2e3; color: var(--verde); }
-.badge.offline, .badge.critica { background: #fde2e0; color: var(--rojo); }
+.badge.offline, .badge.critica, .badge.escalado { background: #fde2e0; color: var(--rojo); }
 .badge.pendiente, .badge.media, .badge.omitido, .badge.en_proceso { background: #fff0cc; color: var(--ambar); }
 .badge.baja, .badge.abierto { background: #e3e8ee; color: var(--texto); }
 
