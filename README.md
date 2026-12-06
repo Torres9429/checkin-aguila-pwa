@@ -4,7 +4,7 @@ PWA *offline-first* para el control de rondines de seguridad, checklists técnic
 y tickets de mantenimiento con evidencia fotográfica. Funciona sin conexión en sótanos, cuartos de máquinas
 y zonas perimetrales, y sincroniza automáticamente al volver la red.
 
-**Demo:** https://Torres9429.github.io/checkin-aguila/
+**Demo:** https://torres9429.github.io/checkin-aguila-pwa/
 
 **Restricciones del proyecto:** JavaScript Vanilla (sin frameworks ni librerías de PWA o base de datos),
 sin `async`/`await` (solo `new Promise`, `.then`, `.catch`, `Promise.all`) y rutas relativas `./`.
@@ -72,12 +72,56 @@ la edad contra el TTL.
 <!-- I2 -->
 ## IndexedDB y patrón Outbox (Integrante 2)
 
-_Pendiente._
+Base `checkin-aguila-db`, versión 1. Los stores e índices se crean en `onupgradeneeded`.
+
+| Object store | Llave (`keyPath`) | Índices | Contenido |
+|---|---|---|---|
+| `rutas_control` | `idRuta` | — | Copia de `api/rutas.json` |
+| `checklists_zona` | `idPunto` | — | Puntos de control con su checklist |
+| `outbox_rondines` | `folioRondin` | `estatusSync`, `idSesion` | Registro de cada punto (`RegistroRondin`) |
+| `ordenes_mantenimiento` | `folioTicket` | `estatusSync`, `folioRondinOrigen` | Tickets con foto en base64 |
+
+**Patrón Outbox:** todo registro se guarda **primero** en IndexedDB con `estatusSync: 'pendiente'` y después
+se pide la sincronización. Si no hay red el dato no se pierde; cuando se envía pasa a `'sincronizado'`.
+
+**Transacciones:** cada operación es un `new Promise` que se resuelve en `tx.oncomplete` (hasta ese momento el
+dato no está confirmado en disco) y se rechaza en `tx.onerror` / `tx.onabort`. El rondín y su ticket se guardan
+en **una sola transacción sobre los dos stores**: o se guardan ambos o ninguno.
+
+**Inmutabilidad (RN-07):** `DB.actualizar` lee y escribe en la misma transacción; si el registro ya está
+`'sincronizado'` llama a `tx.abort()` y rechaza con `RegistroInmutable`.
+
+**Espacio:** `QuotaExceededError` se traduce a un mensaje para el usuario y se pide almacenamiento persistente
+con `navigator.storage.persist()`.
 
 <!-- I3 -->
 ## Sincronización y hardware (Integrante 3)
 
-_Pendiente._
+### Background Sync
+
+```
+Guardar 'pendiente' → Sync.solicitar()
+   ├─ Con SyncManager (Chrome Android): registration.sync.register('sync-checkin')
+   │     └─ al volver la red, aunque la app esté cerrada: evento 'sync' en el SW
+   │          └─ SyncCore.sincronizarTodo() → postMessage SYNC_COMPLETADO → la página se actualiza
+   └─ Sin SyncManager (Safari / iOS): se envía desde la página con el evento 'online'
+         y al abrir la app si quedaron pendientes
+```
+
+`sincronizarTodo()` envía los dos stores en paralelo con
+`Promise.all([enviar('outbox_rondines'), enviar('ordenes_mantenimiento')])`. Cada registro tiene su propio
+`catch`: los que sí se enviaron quedan sincronizados y los que fallaron siguen pendientes. Si quedó alguno, el
+SW rechaza la promesa de `waitUntil` para que el navegador reintente.
+
+### Pre-permisos y sensores
+
+- Ningún sensor se activa al abrir la app. Antes de `getCurrentPosition()` o `getUserMedia()` se muestra una
+  tarjeta que explica para qué se usa; el permiso nativo solo se pide si el usuario acepta.
+- **Ubicación:** `enableHighAccuracy: true`, `timeout: 15000`, `maximumAge: 0`. Errores 1/2/3 →
+  `DENEGADO` / `NO_DISPONIBLE` / `TIMEOUT`.
+- **Cámara:** cámara trasera en `<video autoplay playsinline muted>`; la foto se dibuja en un `<canvas>` de
+  800 px de ancho máximo y se exporta como JPEG 0.7 (RN-06). Después se llama a `track.stop()`.
+- **iOS:** la PWA instalada y Safari no comparten permisos; la app instalada vuelve a pedirlos.
 
 <!-- I4 -->
 ## Reglas de negocio y geocerca (Integrante 4)
