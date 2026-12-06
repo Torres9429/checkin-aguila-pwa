@@ -82,7 +82,49 @@ _Pendiente._
 <!-- I4 -->
 ## Reglas de negocio y geocerca (Integrante 4)
 
-_Pendiente._
+### Fórmula de Haversine
+
+$$a = \sin^2\left(\frac{\Delta\varphi}{2}\right) + \cos\varphi_1 \cos\varphi_2 \sin^2\left(\frac{\Delta\lambda}{2}\right)$$
+
+$$d = 2R \cdot \operatorname{atan2}\left(\sqrt{a}, \sqrt{1-a}\right), \quad R = 6\,371\,000\ \text{m}$$
+
+```js
+function distanciaMetros(lat1, lng1, lat2, lng2) {
+  const dLat = aRadianes(lat2 - lat1);
+  const dLng = aRadianes(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(aRadianes(lat1)) * Math.cos(aRadianes(lat2)) * Math.sin(dLng / 2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return RADIO_TIERRA_METROS * c;
+}
+```
+
+### Decisión de geocerca (`Geocerca.evaluar`)
+
+| Condición | Resultado |
+|---|---|
+| Punto interior (`esInteriorSinGPS`) o precisión > 100 m o GPS en `TIMEOUT` | **Plan B**: capturar el `codigoZona` rotulado en el muro (RN-02) |
+| Precisión entre 41 y 100 m | Se pide otra lectura; al segundo intento, Plan B |
+| Precisión ≤ 40 m y distancia > radio | **Bloqueado**: "Estás X m fuera del rango" (RN-01) |
+| Precisión ≤ 40 m y distancia ≤ radio | Válido |
+
+`coords.accuracy` es el radio en metros donde está la posición real con 68 % de confianza: con más de 40 m
+la distancia calculada no es confiable para decidir si alguien está dentro de 50 m.
+
+### Reglas
+
+| Regla | Dónde |
+|---|---|
+| RN-01 Geocerca | `Geocerca.evaluar` |
+| RN-02 Plan B | `Geocerca.evaluar` + `Rondin.validarCodigoZona` |
+| RN-03 Orden de la ruta | `Rondin.puedeIniciarPunto` (un punto omitido con justificación cuenta como registrado) |
+| RN-04 Checklist completo | `Rondin.checklistCompleto` |
+| RN-05 Ticket + foto ante falla | `Rondin.requiereTicket` + vista del rondín |
+| RN-06 Compresión | `Camara.comprimir` (800 px, JPEG 0.7) |
+| RN-07 Hora del sistema e inmutabilidad | `Date.now()` sin campos editables + `DB.actualizar` |
+
+El tablero calcula el cumplimiento por ruta y turno con los registros de hoy en IndexedDB y muestra los
+tickets locales (con etiqueta pendiente/sincronizado) y el historial del servidor.
 
 ## Cómo probar
 
